@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reacher's Balance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #a8d4f0 0%, #c9b8e8 30%, #e8c4d8 50%, #d4a8e0 70%, #8ec5e8 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 24px;
+    min-height: 680px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 8px 20px;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #1a1a1a;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .back-btn:hover {
+    background: #f0f0f0;
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 0.2s;
+  }
+
+  .menu-btn:hover {
+    background: #f0f0f0;
+  }
+
+  .menu-btn span {
+    display: block;
+    width: 20px;
+    height: 2.5px;
+    background: #1a1a1a;
+    border-radius: 2px;
+  }
+
+  .page-title {
+    padding: 4px 20px 16px 20px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1a1a;
+    letter-spacing: -0.3px;
+  }
+
+  /* Coins Card */
+  .coins-card {
+    margin: 0 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 50%, #1a1a2e 100%);
+    border-radius: 16px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .coins-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .coins-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9a9ab0;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .coins-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .coins-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .coin-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(145deg, #ffcc00, #ff9900);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(255,153,0,0.4);
+    position: relative;
+  }
+
+  .coin-icon::after {
+    content: '♪';
+    font-size: 16px;
+  }
+
+  .coins-amount {
+    font-size: 38px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -1px;
+    transition: all 0.3s ease;
+  }
+
+  .coins-amount.counting {
+    animation: countPulse 0.15s ease;
+  }
+
+  @keyframes countPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .get-coins-btn {
+    background: #e02020;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+
+  .get-coins-btn:hover {
+    background: #c91a1a;
+    transform: scale(1.03);
+  }
+
+  .get-coins-btn:active {
+    transform: scale(0.97);
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
+    background: #2563eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    border: 2px solid #1a1a2e;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .notification-badge.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .view-link {
+    display: block;
+    text-align: right;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #9a9ab0;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .view-link:hover {
+    color: #ccc;
+  }
+
+  /* Sections */
+  .section {
+    padding: 20px 20px 0 20px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  .section-link {
+    font-size: 13px;
+    color: #666;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .section-link:hover {
+    color: #333;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #f3f3f3;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 8px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .menu-item:hover {
+    background: #f8f8f8;
+  }
+
+  .menu-item:last-child {
+    border-bottom: none;
+  }
+
+  .menu-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .menu-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .menu-icon.live { background: #f0f0f0; color: #666; }
+  .menu-icon.trans { background: #f0f0f0; color: #666; }
+  .menu-icon.help { background: #f0f0f0; color: #666; }
+
+  .menu-item-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+
+  .menu-arrow {
+    font-size: 16px;
+    color: #ccc;
+  }
+
+  /* Gift Offer Overlay */
+  .gift-offer-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 30px 30px 40px 30px;
+    text-align: center;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.45s;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.12);
+    z-index: 10;
+  }
+
+  .gift-offer-overlay.show {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0s;
+  }
+
+  .gift-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+  }
+
+  .treasure-chest {
+    width: 120px;
+    height: 100px;
+    margin: 0 auto 20px auto;
+    position: relative;
+  }
+
+  .chest-body {
+    width: 100px;
+    height: 60px;
+    background: linear-gradient(145deg, #c67a2e, #8b4513);
+    border-radius: 8px 8px 12px 12px;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 3px solid #a0522d;
+  }
+
+  .chest-lid {
+    width: 106px;
+    height: 35px;
+    background: linear-gradient(145deg, #d4882f, #a0522d);
+    border-radius: 12px 12px 0 0;
+    position: absolute;
+    bottom: 55px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 3px solid #b8652a;
+    border-bottom: none;
+    transform-origin: bottom center;
+    animation: chestBreathe 2s ease-in-out infinite;
+  }
+
+  @keyframes chestBreathe {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    50% { transform: translateX(-50%) rotate(-3deg); }
+  }
+
+  .chest-lock {
+    width: 16px;
+    height: 16px;
+    background: #ffd700;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  .chest-coins {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 2px;
+  }
+
+  .chest-coin {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(145deg, #ffd700, #ffaa00);
+    border-radius: 50%;
+    border: 1.5px solid #cc8800;
+    animation: coinFloat 1.5s ease-in-out infinite;
+  }
+
+  .chest-coin:nth-child(1) { animation-delay: 0s; }
+  .chest-coin:nth-child(2) { animation-delay: 0.3s; transform: translateY(-5px); }
+  .chest-coin:nth-child(3) { animation-delay: 0.6s; }
+
+  @keyframes coinFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .get-gift-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #ffcc00, #ff9900);
+    border: none;
+    border-radius: 30px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(255,153,0,0.35);
+  }
+
+  .get-gift-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(255,153,0,0.45);
+  }
+
+  .get-gift-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Promocode Overlay */
+  .promocode-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 30px 30px 40px 30px;
+    text-align: center;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.45s;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.12);
+    z-index: 20;
+  }
+
+  .promocode-overlay.show {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0s;
+  }
+
+  .promo-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 20px;
+  }
+
+  .promo-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2.5px solid #ffcc00;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s ease;
+    background: #fffef5;
+    margin-bottom: 16px;
+  }
+
+  .promo-input:focus {
+    border-color: #ff9900;
+    box-shadow: 0 0 0 4px rgba(255,153,0,0.12);
+  }
+
+  .promo-input::placeholder {
+    color: #bbb;
+    font-weight: 400;
+  }
+
+  .confirm-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #ffcc00, #ff9900);
+    border: none;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(255,153,0,0.35);
+  }
+
+  .confirm-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(255,153,0,0.45);
+  }
+
+  .confirm-btn:active {
+    transform: scale(0.97);
+  }
+
+  .confirm-btn:disabled {
+    background: linear-gradient(135deg, #ddd, #ccc);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Success overlay */
+  .success-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .success-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .success-check {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: white;
+    margin-bottom: 16px;
+    animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes successPop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  .success-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+  }
+
+  .success-subtext {
+    font-size: 14px;
+    color: #666;
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 31;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    opacity: 0;
+  }
+
+  .confetti.active {
+    animation: confettiFall 1.5s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { top: -10px; opacity: 1; transform: rotate(0deg) translateX(0); }
+    100% { top: 110%; opacity: 0; transform: rotate(720deg) translateX(var(--drift)); }
+  }
+
+  /* Dimmed background when overlay is up */
+  .dim-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .dim-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Responsive */
+  @media (max-width: 460px) {
+    body { padding: 0; }
+    .app-container {
+      border-radius: 0;
+      min-height: 100vh;
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" onclick="handleBack()">&#x2039;</button>
+    <button class="menu-btn">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- Title -->
+  <div class="page-title">reacher's balance</div>
+
+  <!-- Coins Card -->
+  <div class="coins-card">
+    <div class="coins-label">Coins</div>
+    <div class="coins-row">
+      <div class="coins-left">
+        <div class="coin-icon"></div>
+        <div class="coins-amount" id="coinsAmount">0</div>
+      </div>
+      <button class="get-coins-btn" id="getCoinsBtn" onclick="handleGetCoins()">
+        GET COINS
+        <div class="notification-badge" id="notifBadge">1</div>
+      </button>
+    </div>
+    <a class="view-link">View ›</a>
+  </div>
+
+  <!-- Monetization Section -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Monetization</div>
+      <a class="section-link">View more ›</a>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-icon live">💰</div>
+        <div class="menu-item-text">LIVE rewards</div>
+      </div>
+      <div class="menu-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Services</div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-icon trans">📄</div>
+        <div class="menu-item-text">Transactions</div>
+      </div>
+      <div class="menu-arrow">›</div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-left">
+        <div class="menu-icon help">❓</div>
+        <div class="menu-item-text">Help & feedback</div>
+      </div>
+      <div class="menu-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- Dim overlay -->
+  <div class="dim-overlay" id="dimOverlay" onclick="closeOverlays()"></div>
+
+  <!-- Gift Offer Overlay -->
+  <div class="gift-offer-overlay" id="giftOverlay" onclick="event.stopPropagation()">
+    <div class="gift-title">Gift Offer</div>
+    <div class="treasure-chest">
+      <div class="chest-lid"></div>
+      <div class="chest-coins">
+        <div class="chest-coin"></div>
+        <div class="chest-coin"></div>
+        <div class="chest-coin"></div>
+      </div>
+      <div class="chest-lock"></div>
+      <div class="chest-body"></div>
+    </div>
+    <button class="get-gift-btn" onclick="handleGetGift()">Get</button>
+  </div>
+
+  <!-- Promocode Overlay -->
+  <div class="promocode-overlay" id="promoOverlay" onclick="event.stopPropagation()">
+    <div class="promo-title">Enter Promocode</div>
+    <input type="text" class="promo-input" id="promoInput" placeholder="Enter code here..." maxlength="30">
+    <button class="confirm-btn" id="confirmBtn" onclick="handleConfirm()">Confirm</button>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-check">✓</div>
+    <div class="success-text">Coins Added!</div>
+    <div class="success-subtext" id="successSubtext">+5278 coins applied</div>
+  </div>
+
+  <!-- Confetti -->
+  <div class="confetti-container" id="confettiContainer"></div>
+</div>
+
+<script>
+  // State
+  let currentCoins = 0;
+  let state = 'idle'; // idle, gift, promo, counting, done
+
+  // Elements
+  const coinsAmount = document.getElementById('coinsAmount');
+  const getCoinsBtn = document.getElementById('getCoinsBtn');
+  const notifBadge = document.getElementById('notifBadge');
+  const dimOverlay = document.getElementById('dimOverlay');
+  const giftOverlay = document.getElementById('giftOverlay');
+  const promoOverlay = document.getElementById('promoOverlay');
+  const promoInput = document.getElementById('promoInput');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const successOverlay = document.getElementById('successOverlay');
+  const successSubtext = document.getElementById('successSubtext');
+  const confettiContainer = document.getElementById('confettiContainer');
+
+  function handleBack() {
+    // Reset everything
+    closeOverlays();
+    currentCoins = 0;
+    coinsAmount.textContent = '0';
+    notifBadge.classList.remove('show');
+    successOverlay.classList.remove('show');
+    state = 'idle';
+  }
+
+  function handleGetCoins() {
+    if (state === 'idle') {
+      notifBadge.classList.add('show');
+      setTimeout(() => {
+        state = 'gift';
+        dimOverlay.classList.add('show');
+        giftOverlay.classList.add('show');
+      }, 400);
+    }
+  }
+
+  function handleGetGift() {
+    giftOverlay.classList.remove('show');
+    setTimeout(() => {
+      state = 'promo';
+      promoOverlay.classList.add('show');
+      promoInput.value = '';
+      promoInput.focus();
+    }, 500);
+  }
+
+  function handleConfirm() {
+    const code = promoInput.value.trim();
+    if (!code) return;
+
+    // Close promo overlay
+    promoOverlay.classList.remove('show');
+    dimOverlay.classList.remove('show');
+    notifBadge.classList.remove('show');
+
+    setTimeout(() => {
+      state = 'counting';
+      // Start counting animation
+      const targetCoins = 77586;
+      animateCoins(currentCoins, targetCoins, 4000);
+    }, 400);
+  }
+
+  function animateCoins(from, to, duration) {
+    const startTime = performance.now();
+    const steps = [
+      { time: 0.0, value: 0 },
+      { time: 0.07, value: 5278 },
+      { time: 0.17, value: 13195 },
+      { time: 0.27, value: 21112 },
+      { time: 0.38, value: 29029 },
+      { time: 0.55, value: 52780 },
+      { time: 0.78, value: 76530 },
+      { time: 1.0, value: 77586 }
+    ];
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Find the right step
+      let value = 0;
+      for (let i = 0; i < steps.length - 1; i++) {
+        if (progress >= steps[i].time && progress < steps[i + 1].time) {
+          const segProgress = (progress - steps[i].time) / (steps[i + 1].time - steps[i].time);
+          const eased = easeOutCubic(segProgress);
+          value = Math.round(steps[i].value + (steps[i + 1].value - steps[i].value) * eased);
+          break;
+        }
+      }
+      if (progress >= 1) value = steps[steps.length - 1].value;
+
+      coinsAmount.textContent = value.toLocaleString();
+      currentCoins = value;
+
+      // Add pulse class periodically
+      if (Math.random() < 0.1) {
+        coinsAmount.classList.add('counting');
+        setTimeout(() => coinsAmount.classList.remove('counting'), 150);
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        // Done counting - show success
+        state = 'done';
+        showSuccess(to);
+      }
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function showSuccess(amount) {
+    successSubtext.textContent = `+${amount.toLocaleString()} coins applied`;
+    successOverlay.classList.add('show');
+    launchConfetti();
+
+    // Auto-dismiss after 2.5s
+    setTimeout(() => {
+      successOverlay.classList.remove('show');
+    }, 2500);
+  }
+
+  function launchConfetti() {
+    const colors = ['#ff0000', '#ffcc00', '#00cc00', '#0066ff', '#ff66cc', '#ff9900', '#9933ff'];
+    for (let i = 0; i < 40; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.width = (Math.random() * 6 + 5) + 'px';
+      confetti.style.height = (Math.random() * 6 + 5) + 'px';
+      confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      confetti.style.setProperty('--drift', (Math.random() * 200 - 100) + 'px');
+      confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+      confetti.style.animationDuration = (Math.random() * 1 + 1) + 's';
+      confettiContainer.appendChild(confetti);
+
+      // Trigger animation
+      requestAnimationFrame(() => confetti.classList.add('active'));
+
+      // Clean up
+      setTimeout(() => confetti.remove(), 3000);
+    }
+  }
+
+  function closeOverlays() {
+    giftOverlay.classList.remove('show');
+    promoOverlay.classList.remove('show');
+    dimOverlay.classList.remove('show');
+    if (state === 'gift' || state === 'promo') {
+      state = 'idle';
+      notifBadge.classList.remove('show');
+    }
+  }
+
+  // Enable/disable confirm button based on input
+  promoInput.addEventListener('input', () => {
+    confirmBtn.disabled = promoInput.value.trim().length === 0;
+  });
+
+  // Enter key to confirm
+  promoInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && promoInput.value.trim()) {
+      handleConfirm();
+    }
+  });
+
+  // Initial state
+  confirmBtn.disabled = true;
+</script>
+
+</body>
+</html>
